@@ -117,7 +117,7 @@ function render(){
  const c=calc(S.p),L=today(),eat=L.reduce((a,x)=>a+x.kcal,0),left=c.t-eat,pe=L.reduce((a,x)=>a+(x.p||0),0),Y=S.logs[ago(1)]||[],over=left<0,R=66,C=2*Math.PI*R;
  (S.tg||(S.tg={}))[dk()]=c.t;save();const date=new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'});
  let h=`<div class="top"><div><h1>วันนี้</h1><div class="mut">${date}</div></div><span><button class="g ic" onclick="theme()" aria-label="เปลี่ยนโหมดสว่าง/มืด" title="โหมดสี: ${TH}">${TI[TH]}</button> <button class="g" onclick="hist()">ประวัติ</button> <button class="g" onclick="setup()">ตั้งค่า</button></span></div>
- <div class="card hero"><div class="ring"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="${R}" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="80" cy="80" r="${R}" fill="none" stroke="${over?'var(--over)':'var(--acc)'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,eat/c.t))}"/></svg>
+ ${mjBanner()}<div class="card hero"><div class="ring"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="${R}" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="80" cy="80" r="${R}" fill="none" stroke="${over?'var(--over)':'var(--acc)'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,eat/c.t))}"/></svg>
  <div class="n"><b style="color:${over?'var(--over)':'inherit'}">${fmt(Math.abs(left))}</b><span class="mut">${over?'kcal เกินเป้า':'kcal เหลือ'}</span></div></div>
  <div><div class="mut">เป้าหมายต่อวัน</div><h2>${fmt(c.t)} kcal</h2><div class="mut">กินแล้ว ${fmt(eat)}</div><div class="mut">โปรตีน ${fmt(pe)} / ${fmt(c.pt)} ก.</div>${c.bn?'<div class="mut">รวมโบนัสออกกำลังกาย +'+fmt(c.bn)+' kcal</div>':''}
  <div class="mut" style="margin-top:6px">ลด ${c.real.toFixed(2).replace(/\.?0+$/,'')} กก./สัปดาห์${c.weeks?' · ถึงเป้าใน ~'+c.weeks+' สัปดาห์':''}</div></div></div>`;
@@ -130,7 +130,7 @@ function render(){
   ${items.map(x=>`<div class="it"><span>${esc(x.name)}${x.qty?' <span class="mut">'+esc(x.qty)+'</span>':''}${sw(x)}</span><span>${fmt(x.kcal)} <button aria-label="บันทึกเป็นรายการโปรด" onclick="fav(${x.id},this)">☆</button><button aria-label="ลบ ${esc(x.name)}" onclick="del(${x.id})">×</button></span></div>`).join('')}
   <div class="g2"><button class="add" onclick="openAdd('${k}')">+ เพิ่มอาหาร</button><button class="add" onclick="openSug('${k}')">เมนูแนะนำ</button></div>${Y.some(x=>x.meal===k)&&!items.length?`<button class="g" style="width:100%;margin-top:8px;padding:6px" onclick="cp('${k}')">คัดลอก${n}เมื่อวาน</button>`:''}</div>`;
  }
- h+=water(c)+exCard(c)+wcard(c);h+='<div class="mut">ค่าที่ได้เป็นการประมาณเพื่อช่วยวางแผน ไม่ใช่คำแนะนำทางการแพทย์ ถ้ามีโรคประจำตัว (เช่น โรคไตหรือหัวใจที่ต้องจำกัดน้ำ) หรือกำลังตั้งครรภ์ ควรปรึกษาแพทย์หรือนักกำหนดอาหาร</div>';
+ h+=water(c)+exCard(c)+wcard(c)+mjCard(c);h+='<div class="mut">ค่าที่ได้เป็นการประมาณเพื่อช่วยวางแผน ไม่ใช่คำแนะนำทางการแพทย์ ถ้ามีโรคประจำตัว (เช่น โรคไตหรือหัวใจที่ต้องจำกัดน้ำ) หรือกำลังตั้งครรภ์ ควรปรึกษาแพทย์หรือนักกำหนดอาหาร</div>';
  $('app').innerHTML=h;
 }
 function del(id){S.logs[dk()]=today().filter(x=>x.id!==id);save();render()}
@@ -276,6 +276,37 @@ function stkHtml(){return`<details class="card" style="margin:10px 0" ontoggle="
 function stkVals(){const c=STK[+$('sc').value||0],g=(+$('sw').value||0)*(+$('sr').value||1),s=+$('ss').value||0;return{c,g,k:Math.round(c[1]*g/100+s),p:Math.round(c[2]*g/100),f:Math.round(c[3]*g/100+(s?10:0))}}
 function stk(){const v=stkVals();$('so').textContent='≈ '+fmt(v.k)+' kcal · โปรตีน '+v.p+' กรัม (น้ำหนักหลังสุก '+Math.round(v.g)+' ก.) ค่าโดยประมาณ';$('sg').innerHTML=[100,150,200,250,300,400].map(x=>`<button class="chip${x==+$('sw').value?' on':''}" onclick="$('sw').value=${x};stk()">${x} ก.</button>`).join('')}
 function addStk(){const v=stkVals();if(!(v.g>0))return;addP('สเต็ก'+v.c[0],Math.round(+$('sw').value)+' กรัม'+($('sr').value==='1'?'':' (ดิบ)'),v.k,v.p,0,v.f);pend[pend.length-1].k='f';chk();document.querySelector('.sh').scrollTo({top:0,behavior:'smooth'})}
+const MG=[2.5,5,7.5,10,12.5,15],SITES=['ท้อง','ต้นขา','ต้นแขน'],FXL=['คลื่นไส้','อาเจียน','ท้องผูก','ท้องเสีย','เรอ/แสบท้อง','ปวดท้อง','เบื่ออาหารมาก','อ่อนเพลีย','เวียนหัว'];
+const MJ=()=>S.mj||(S.mj={on:false,shots:[],fx:{}});
+const d0=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()};
+const mjDays=()=>{const s=MJ().shots;return s.length?Math.round((d0(Date.now())-d0(s[s.length-1].t))/864e5):null};
+function mjBanner(){const n=MJ().on?mjDays():null;if(n==null||n<7)return'';return`<div class="warn" style="margin-bottom:12px">💉 ${n===7?'วันนี้ถึงกำหนดฉีด Mounjaro':'เลยกำหนดฉีดมา '+(n-7)+' วัน ดูวิธีรับมือในการ์ดด้านล่าง'}</div>`}
+function mjOn(v){MJ().on=!!v;save();render()}
+function mjShot(){const m=MJ(),v=$('mjd').value;m.shots.push({id:Date.now(),t:v?new Date(v+'T12:00:00').getTime():Date.now(),mg:+$('mjm').value,site:$('mjs').value});m.shots.sort((a,b)=>a.t-b.t);save();render()}
+function mjDel(id){const m=MJ();m.shots=m.shots.filter(x=>x.id!==id);save();render()}
+function mjFx(i){const m=MJ(),k=dk(),a=m.fx[k]||(m.fx[k]=[]),j=a.indexOf(FXL[i]);j<0?a.push(FXL[i]):a.splice(j,1);save();render()}
+function mjCard(c){const m=MJ();
+ if(!m.on)return`<div class="card"><h3>💉 ผู้ช่วยสำหรับผู้ใช้ Mounjaro</h3><div class="mut" style="margin:6px 0 10px">บันทึกการฉีด ดูกำหนดครั้งถัดไป เช็กผลข้างเคียง และคำแนะนำการกินเมื่อใช้ยา ใช้เมื่อแพทย์สั่งยาให้คุณเท่านั้น</div><button onclick="mjOn(1)">เปิดใช้งาน</button></div>`;
+ const s=m.shots,l=s[s.length-1],n=mjDays(),fx=m.fx[dk()]||[],dd=new Date(),iso=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0'),F=d=>new Date(d).toLocaleDateString('th-TH',{day:'numeric',month:'short'});
+ let st='ยังไม่มีบันทึกการฉีด',cnt=0;
+ if(l){for(let i=s.length-1;i>=0&&s[i].mg===l.mg;i--)cnt++;const due=new Date(d0(l.t)+7*864e5).toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'short'});
+  st=n<7?`ฉีดครั้งถัดไปอีก ${7-n} วัน (${due})`:n===7?'ถึงกำหนดฉีดวันนี้':n<=11?`เลยกำหนด ${n-7} วัน ตามฉลากยา ถ้าไม่เกิน 4 วันให้ฉีดโดยเร็วที่สุด แล้วกลับมาฉีดตามวันเดิม`:n<=21?'เลยกำหนดเกิน 4 วัน ตามฉลากยาให้ข้ามโดสที่พลาด แล้วฉีดโดสถัดไปตามวันปกติ หากไม่แน่ใจให้ถามแพทย์หรือเภสัชกร':'ขาดยามาหลายสัปดาห์ ควรถามแพทย์ก่อนฉีดต่อ เพราะอาจต้องปรับขนาดใหม่'}
+ const ns=l?SITES[(SITES.indexOf(l.site)+1)%3]:SITES[0],ls=[1,2,3].map(i=>S.logs[ago(i)]||[]).filter(x=>x.length),fl=S.p.sex==='m'?1500:1200;
+ let nt='';if(ls.length){const sm=f=>ls.reduce((a,x)=>a+x.reduce((s,y)=>s+f(y),0),0)/ls.length,ak=sm(y=>y.kcal),ap=sm(y=>y.p||0);
+  if(ak<fl)nt+=`<div class="warn" style="margin-top:8px">วันที่บันทึกล่าสุดกินเฉลี่ย ${fmt(ak)} kcal ต่ำกว่า ${fmt(fl)} ถ้าอิ่มเร็วจนกินไม่ไหว ลองแบ่งเป็นมื้อเล็กๆ และเน้นโปรตีน หากเป็นต่อเนื่องหรืออ่อนเพลีย ให้ปรึกษาแพทย์หรือนักกำหนดอาหาร</div>`;
+  if(ap<c.pt*.7)nt+=`<div class="warn" style="margin-top:8px">โปรตีนเฉลี่ย ${fmt(ap)} ก. ยังต่ำกว่าเป้า (${fmt(c.pt)} ก.) ช่วงลดน้ำหนักด้วยยาควรให้โปรตีนพอ เพื่อรักษามวลกล้ามเนื้อ</div>`}
+ const bad=fx.includes('อาเจียน')||fx.includes('ปวดท้อง'),li=a=>'<ul style="padding-left:20px;margin:6px 0">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+ return`<div class="card"><div class="mh"><h3>💉 Mounjaro</h3><button class="g" style="padding:4px 10px" onclick="mjOn(0)">ปิดโหมดนี้</button></div>
+ <div class="warn" style="background:var(--accb);color:var(--ink);margin:8px 0">${st}</div>${l?`<div class="mut">ฉีดล่าสุด ${F(l.t)} · ${l.mg} มก. · ${l.site} · ขนาดนี้ฉีดติดต่อกัน ${cnt} ครั้ง · รวม ${s.length} ครั้ง</div>`:''}
+ <div class="lbl">บันทึกการฉีด</div><div class="g2"><select id="mjm" aria-label="ขนาดยา">${MG.map(x=>`<option value="${x}"${x===(l?l.mg:2.5)?' selected':''}>${x} มก.</option>`).join('')}</select><select id="mjs" aria-label="ตำแหน่งฉีด">${SITES.map(x=>`<option${x===ns?' selected':''}>${x}</option>`).join('')}</select></div>
+ <div class="row"><input id="mjd" type="date" value="${iso}" aria-label="วันที่ฉีด"><button onclick="mjShot()">บันทึก</button></div>
+ <div class="mut">เลือกขนาดตามที่แพทย์สั่งเท่านั้น แอพไม่แนะนำหรือปรับขนาดยา ตามฉลาก ขนาดเริ่มต้น 2.5 มก. ใช้ 4 สัปดาห์เพื่อให้ร่างกายปรับตัว และแพทย์จะปรับเพิ่มทีละ 2.5 มก. หลังใช้ขนาดเดิมอย่างน้อย 4 สัปดาห์ สลับตำแหน่งฉีดทุกครั้ง (ท้อง ต้นขา ต้นแขน)</div>
+ ${s.slice(-4).reverse().map(x=>`<div class="it"><span>${F(x.t)} · ${x.mg} มก. · ${x.site}</span><button aria-label="ลบ" onclick="mjDel(${x.id})">×</button></div>`).join('')}
+ <div class="lbl">อาการวันนี้</div><div class="chips">${FXL.map((x,i)=>`<button class="chip${fx.includes(x)?' on':''}" onclick="mjFx(${i})">${x}</button>`).join('')}</div>
+ ${bad?'<div class="warn">ถ้าปวดท้องรุนแรง (โดยเฉพาะร้าวไปหลัง) อาเจียนต่อเนื่อง หรือดื่มน้ำไม่ได้ ให้พบแพทย์ทันที อย่าฉีดโดสถัดไปจนกว่าจะปรึกษา</div>':''}${nt}
+ <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">ปฏิบัติตนให้ได้ผลดี</summary>${li(['กินโปรตีนก่อน (ไข่ ปลา ไก่ เนื้อไม่ติดมัน เต้าหู้ นมไม่หวาน) ให้ได้ตามเป้าโปรตีน เพื่อรักษากล้ามเนื้อ','แบ่งเป็นมื้อเล็ก 4-6 มื้อ กินช้าๆ และหยุดเมื่อเริ่มอิ่ม ไม่กินจนแน่น','เลี่ยงของทอด ของมัน อาหารหวานจัด เครื่องดื่มหวาน และแอลกอฮอล์ ซึ่งทำให้คลื่นไส้ แน่นท้อง ท้องเสียได้ง่าย','ดื่มน้ำให้ได้ตามเป้าทุกวัน โดยเฉพาะเมื่อคลื่นไส้หรือท้องเสีย เพราะขาดน้ำได้ง่าย','กินผัก ผลไม้ เบาๆ และธัญพืชให้ได้ใยอาหาร ช่วยเรื่องท้องผูก','ออกกำลังแบบมีแรงต้าน 2-3 ครั้ง/สัปดาห์ บวกการเดิน เพื่อให้ลดได้ไขมันไม่ใช่กล้ามเนื้อ','ชั่งน้ำหนักสัปดาห์ละครั้ง วัดรอบเอว นอน 7-9 ชั่วโมง','อย่าปรับขนาดหรือหยุดยาเอง ไม่ใช้ปากาฉีดร่วมกับคนอื่น เก็บยาตามฉลากและไปตามนัด','หากใช้ยาเบาหวานหรืออินซูลินด้วย ระวังน้ำตาลต่ำ (ใจสั่น เหงื่อออก มือสั่น) และคุยกับแพทย์เรื่องปรับยา','งานวิจัยพบว่าหลังหยุดยา น้ำหนักมักกลับขึ้น จึงควรสร้างนิสัยการกินและออกกำลังกายระหว่างใช้ยาไว้'])}</details>
+ <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600;color:var(--over)">เมื่อไหร่ต้องพบแพทย์ทันที</summary>${li(['ปวดท้องรุนแรงที่ไม่หาย อาจร้าวไปหลัง อาจมีอาเจียน (ตับอ่อนอักเสบ)','อาเจียนต่อเนื่อง ดื่มน้ำไม่ได้ ปสัสสาวะน้อย เวียนหัวมาก (ขาดน้ำ ไตอักเสบ)','ปวดท้องด้านขวาบน ตาหรือตัวเหลือง อุจจาระซีด (ถุงน้ำดี)','ผื่นลมพิษ หน้าบวม ปากบวม หายใจลำบาก (แพ้ยา)','มีก้อนที่คอ กลืนลำบาก เสียงแหบไม่หาย (ยามีคำเตือนเรื่องเนื้ององไทรอยด์ชนิด C-cell)','ใจสั่น เหงื่อออก มือสั่น สับสน โดยเฉพาะถ้าใช้ยาเบาหวานหรืออินซูลินร่วม (น้ำตาลต่ำ)','มองเห็นแย่ลง โดยเฉพาะในผู้ป่วยเบาหวาน','ปรึกษาแพทย์ก่อนใช้หากตั้งครรภ์ วางแผนตั้งครรภ์ หรือใช้ยาคุมชนิดกิน (อาจต้องใช้วิธีอื่นเสริมช่วงเริ่มยาและเมื่อปรับขนาด)'])}</details>
+ <div class="mut" style="margin-top:10px">ข้อมูลอ้างอิงจากฉลากยา Mounjaro (สหรัฐฯ ปี 2026) ฉลากในไทยอาจต่างเล็กน้อย แอพนี้ไม่ใช่คำแนะนำทางการแพทย์ หากขัดกับคำสั่งแพทย์ให้ทำตามแพทย์</div></div>`}
 applyTh();
 render();
 </script></body></html>
